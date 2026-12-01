@@ -1,5 +1,10 @@
+
 import 'package:flutter/material.dart';
+
 import 'package:crop_crue/screens/result_page.dart';
+import 'package:crop_crue/screens/home_screen.dart' show HomeScreen;
+import 'package:crop_crue/screens/profile_page.dart';
+import 'package:crop_crue/widgets/bottom_nav_bar.dart';
 
 class ScanPage extends StatefulWidget {
   const ScanPage({super.key});
@@ -10,20 +15,19 @@ class ScanPage extends StatefulWidget {
 
 class _ScanPageState extends State<ScanPage>
     with SingleTickerProviderStateMixin {
-  int _selectedIndex = 0;
+  // Scan tab is selected by default.
+  final int _selectedIndex = 1;
 
   late AnimationController _animationController;
   late Animation<double> _animation;
 
-  // Color palette matched to CropCure dark forest green & wheat golden buttons
+  // COLOR PALETTE
   static const Color canvasDarkGreen = Color(0xFF061B0D);
   static const Color cardDarkGreen = Color(0xFF14311E);
   static const Color cardBorderGreen = Color(0xFF284F36);
   static const Color wheatGold = Color(0xFFE5B84B);
   static const Color wheatGoldText = Color(0xFF142419);
   static const Color accentMint = Color(0xFF7AE582);
-  static const Color bottomNavLight = Color(0xFFF3F6F4);
-  static const Color bottomNavActivePill = Color(0xFFDDECE2);
 
   @override
   void initState() {
@@ -51,68 +55,76 @@ class _ScanPageState extends State<ScanPage>
     super.dispose();
   }
 
-  // Open ScanResultPage with ScanResultData
+  // OPEN SCAN RESULT PAGE
   void _openResultPage({required String source}) {
-    // Temporary sample data until ML/backend integration is connected
+    // Temporary sample data until ML/backend integration is connected.
     final ScanResultData sampleResult = source == 'camera'
         ? const ScanResultData(
             diseaseName: 'Leaf Rust',
             confidence: 0.92,
             pathogenType: 'Fungus (Puccinia triticina)',
-            mainSymptom: 'Small, round-to-oval orange-brown pustules scattered on leaves.',
+            mainSymptom:
+                'Small, round-to-oval orange-brown pustules scattered on leaves.',
             leafAssetFallback: 'assets/images/bg.jpg',
           )
         : const ScanResultData(
             diseaseName: 'Stripe Rust',
             confidence: 0.88,
             pathogenType: 'Fungus (Puccinia striiformis)',
-            mainSymptom: 'Yellow-orange uredinial pustules arranged in narrow stripes along veins.',
+            mainSymptom:
+                'Yellow-orange uredinial pustules arranged in narrow stripes along veins.',
             leafAssetFallback: 'assets/images/bg.jpg',
           );
 
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => ScanResultPage(result: sampleResult),
+        builder: (context) => ScanResultPage(
+          result: sampleResult,
+        ),
       ),
     );
   }
 
-  // Bottom navigation
+  // BOTTOM NAVIGATION
   void _openPage(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
+    if (index == _selectedIndex) return;
 
-    if (index == 0) {
-      return;
+    Widget page;
+
+    switch (index) {
+      case 0:
+        page = const HomeScreen();
+        break;
+
+      case 1:
+        return;
+
+      case 2:
+        page = const ScanLibraryComingSoonPage();
+        break;
+
+      case 3:
+        page = const ProfilePage();
+        break;
+
+      default:
+        return;
     }
 
-    final pages = [
-      const SizedBox(),
-      const PlaceholderPage(title: 'Disease Library'),
-      const PlaceholderPage(title: 'History'),
-      const PlaceholderPage(title: 'Profile'),
-    ];
-
-    Navigator.push(
+    Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (_) => pages[index],
+        builder: (_) => page,
       ),
-    ).then((_) {
-      if (mounted) {
-        setState(() {
-          _selectedIndex = 0;
-        });
-      }
-    });
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: canvasDarkGreen,
+
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -136,7 +148,7 @@ class _ScanPageState extends State<ScanPage>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Heading Card
+                        // HEADING CARD
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
@@ -179,7 +191,7 @@ class _ScanPageState extends State<ScanPage>
 
                         const SizedBox(height: 18),
 
-                        // Scanning Preview
+                        // SCANNING PREVIEW
                         Container(
                           width: double.infinity,
                           height: 250,
@@ -204,7 +216,7 @@ class _ScanPageState extends State<ScanPage>
                               height: 160,
                               child: Stack(
                                 children: [
-                                  // Dashed scanning frame
+                                  // DASHED SCANNING FRAME
                                   Positioned.fill(
                                     child: CustomPaint(
                                       painter: DashedBorderPainter(
@@ -227,7 +239,7 @@ class _ScanPageState extends State<ScanPage>
                                     ),
                                   ),
 
-                                  // Animated scanning line locked inside 160x160 box
+                                  // ANIMATED SCANNING LINE
                                   AnimatedBuilder(
                                     animation: _animation,
                                     builder: (context, child) {
@@ -244,8 +256,9 @@ class _ScanPageState extends State<ScanPage>
                                         color: accentMint,
                                         boxShadow: [
                                           BoxShadow(
-                                            color: accentMint
-                                                .withValues(alpha: 0.8),
+                                            color: accentMint.withValues(
+                                              alpha: 0.8,
+                                            ),
                                             blurRadius: 8,
                                             spreadRadius: 1,
                                           ),
@@ -261,12 +274,14 @@ class _ScanPageState extends State<ScanPage>
 
                         const SizedBox(height: 16),
 
-                        // Take Photo Button (Wheat Golden)
+                        // TAKE PHOTO BUTTON
                         SizedBox(
                           width: double.infinity,
                           height: 50,
                           child: ElevatedButton.icon(
-                            onPressed: () => _openResultPage(source: 'camera'),
+                            onPressed: () {
+                              _openResultPage(source: 'camera');
+                            },
                             icon: const Icon(
                               Icons.camera_alt_outlined,
                               size: 20,
@@ -291,12 +306,14 @@ class _ScanPageState extends State<ScanPage>
 
                         const SizedBox(height: 14),
 
-                        // Gallery Button (Wheat Golden)
+                        // GALLERY BUTTON
                         SizedBox(
                           width: double.infinity,
                           height: 50,
                           child: ElevatedButton.icon(
-                            onPressed: () => _openResultPage(source: 'gallery'),
+                            onPressed: () {
+                              _openResultPage(source: 'gallery');
+                            },
                             icon: const Icon(
                               Icons.photo_library_outlined,
                               size: 20,
@@ -321,7 +338,7 @@ class _ScanPageState extends State<ScanPage>
 
                         const SizedBox(height: 18),
 
-                        // Tip Card
+                        // TIP CARD
                         Container(
                           width: double.infinity,
                           padding: const EdgeInsets.all(14),
@@ -382,87 +399,16 @@ class _ScanPageState extends State<ScanPage>
         ),
       ),
 
-      // Bottom Navigation
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: bottomNavLight,
-          border: Border(
-            top: BorderSide(
-              color: Colors.black.withValues(alpha: 0.08),
-            ),
-          ),
-        ),
-        child: SafeArea(
-          top: false,
-          child: BottomNavigationBar(
-            currentIndex: _selectedIndex,
-            onTap: _openPage,
-            type: BottomNavigationBarType.fixed,
-            backgroundColor: Colors.transparent,
-            selectedItemColor: canvasDarkGreen,
-            unselectedItemColor: const Color(0xFF4A5D50),
-            selectedFontSize: 11,
-            unselectedFontSize: 10,
-            elevation: 0,
-            items: [
-              BottomNavigationBarItem(
-                icon: _buildNavIcon(
-                  icon: Icons.document_scanner_outlined,
-                  isSelected: _selectedIndex == 0,
-                ),
-                activeIcon: _buildNavIcon(
-                  icon: Icons.document_scanner,
-                  isSelected: true,
-                ),
-                label: 'Scan',
-              ),
-              BottomNavigationBarItem(
-                icon: _buildNavIcon(
-                  icon: Icons.book_outlined,
-                  isSelected: _selectedIndex == 1,
-                ),
-                label: 'Library',
-              ),
-              BottomNavigationBarItem(
-                icon: _buildNavIcon(
-                  icon: Icons.access_time_outlined,
-                  isSelected: _selectedIndex == 2,
-                ),
-                label: 'History',
-              ),
-              BottomNavigationBarItem(
-                icon: _buildNavIcon(
-                  icon: Icons.person_outline,
-                  isSelected: _selectedIndex == 3,
-                ),
-                label: 'Profile',
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavIcon({
-    required IconData icon,
-    required bool isSelected,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-      decoration: BoxDecoration(
-        color: isSelected ? bottomNavActivePill : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Icon(
-        icon,
-        color: isSelected ? canvasDarkGreen : const Color(0xFF4A5D50),
+      // REUSABLE BOTTOM NAVIGATION
+      bottomNavigationBar: CropCureBottomNavBar(
+        selectedIndex: _selectedIndex,
+        onItemSelected: _openPage,
       ),
     );
   }
 }
 
-// Dashed scanning border painter
+// DASHED SCANNING BORDER PAINTER
 class DashedBorderPainter extends CustomPainter {
   final Color color;
 
@@ -493,7 +439,10 @@ class DashedBorderPainter extends CustomPainter {
       double distance = 0;
 
       while (distance < metric.length) {
-        final length = (distance + 6).clamp(0.0, metric.length);
+        final length = (distance + 6).clamp(
+          0.0,
+          metric.length,
+        );
 
         canvas.drawPath(
           metric.extractPath(distance, length),
@@ -511,30 +460,25 @@ class DashedBorderPainter extends CustomPainter {
   }
 }
 
-// Temporary pages
-class PlaceholderPage extends StatelessWidget {
-  final String title;
-
-  const PlaceholderPage({
-    super.key,
-    required this.title,
-  });
+// TEMPORARY LIBRARY PAGE
+class ScanLibraryComingSoonPage extends StatelessWidget {
+  const ScanLibraryComingSoonPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF061B0D),
       appBar: AppBar(
-        title: Text(title),
+        title: const Text('Disease Library'),
         backgroundColor: const Color(0xFF14311E),
         foregroundColor: Colors.white,
       ),
-      body: Center(
+      body: const Center(
         child: Text(
-          '$title page will be designed later.',
+          'Disease Library Coming Soon',
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 17,
+          style: TextStyle(
+            fontSize: 18,
             color: Color(0xFF7AE582),
             fontWeight: FontWeight.w600,
           ),

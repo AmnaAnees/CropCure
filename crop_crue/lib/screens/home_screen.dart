@@ -1,6 +1,9 @@
 
-import 'dart:async';
 import 'package:flutter/material.dart';
+
+import 'package:crop_crue/screens/scan_page.dart';
+import 'package:crop_crue/screens/profile_page.dart';
+import 'package:crop_crue/widgets/bottom_nav_bar.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -10,83 +13,98 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late final PageController _pageController;
-  late final ScrollController _scrollController;
+  final ScrollController _scrollController = ScrollController();
 
-  Timer? _sliderTimer;
+  static const Color background = Color(0xFF06180E);
+  static const Color surface = Color(0xFF0B2B1A);
+  static const Color surfaceLow = Color(0xFF0E3420);
 
-  int _currentPage = 0;
-  int _selectedIndex = 0;
+  static const Color gold = Color(0xFFF2B84B);
+  static const Color green = Color(0xFF4ADE80);
 
-  // THEME COLORS
-  static const Color background = Color(0xFF071F12);
-  static const Color darkGreen = Color(0xFF092516);
-  static const Color primaryGreen = Color(0xFF173322);
-  static const Color accentGreen = Color(0xFF28563A);
-  static const Color lightGreen = Color(0xFFE1EDE0);
-  static const Color limeGreen = Color(0xFF8BC53F);
-  static const Color lightLime = Color(0xFFA5D65D);
-  static const Color warmWhite = Color(0xFFF5F8F2);
-  static const Color grey = Color(0xFFAAB8AC);
-  static const Color borderGreen = Color(0xFF496454);
+  static const Color white = Color(0xFFF4F7F4);
+  static const Color muted = Color(0xFFA7C0B0);
 
-  // HERO SLIDES
-  final List<Map<String, String>> heroSlides = [
-    {
-      'image': 'assets/images/hero_bg1.jpg',
-      'tag': 'SMART AGRICULTURE  •  AI TECHNOLOGY',
-      'title': 'Protect Your Wheat,',
-      'highlight': 'Secure Your Future.',
-      'subtitle':
-          'Identify wheat leaf diseases early and discover reliable treatment guidance.',
-    },
-    {
-      'image': 'assets/images/hero_bg2.jpg',
-      'tag': 'AI POWERED DETECTION',
-      'title': 'Healthy Crops,',
-      'highlight': 'Better Harvests.',
-      'subtitle':
-          'Use intelligent technology to understand your wheat crop health.',
-    },
-    {
-      'image': 'assets/images/hero_bg3.jpg',
-      'tag': 'GROW WITH CONFIDENCE',
-      'title': 'Your Farming,',
-      'highlight': 'Made Smarter.',
-      'subtitle':
-          'Get useful information, disease insights and practical crop care tips.',
-    },
-  ];
+  static const Color border = Color(0xFF1D4E34);
 
-  @override
-  void initState() {
-    super.initState();
-
-    _pageController = PageController();
-    _scrollController = ScrollController();
-
-    _sliderTimer = Timer.periodic(
-      const Duration(seconds: 4),
-      (timer) {
-        if (!mounted || !_pageController.hasClients) return;
-
-        _currentPage = (_currentPage + 1) % heroSlides.length;
-
-        _pageController.animateToPage(
-          _currentPage,
-          duration: const Duration(milliseconds: 800),
-          curve: Curves.easeInOut,
-        );
-      },
-    );
-  }
+  final int _selectedIndex = 0;
 
   @override
   void dispose() {
-    _sliderTimer?.cancel();
-    _pageController.dispose();
     _scrollController.dispose();
     super.dispose();
+  }
+
+  // GREETING
+  String get greeting {
+    final hour = DateTime.now().hour;
+
+    if (hour < 12) return 'Good morning!';
+    if (hour < 17) return 'Good afternoon!';
+    return 'Good evening!';
+  }
+
+  // NAVIGATION
+  void _onNavItemSelected(int index) {
+    if (index == 0) return;
+
+    Widget? page;
+
+    switch (index) {
+      case 1:
+        page = const ScanPage();
+        break;
+
+      case 2:
+        page = const LibraryComingSoonPage();
+        break;
+
+      case 3:
+        page = const ProfilePage();
+        break;
+
+      default:
+        return;
+    }
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => page!),
+    );
+  }
+
+  void _openScan() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const ScanPage(),
+      ),
+    );
+  }
+
+  void _openProfile() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const ProfilePage(),
+      ),
+    );
+  }
+
+  void _showNotification() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('You are all caught up!'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  Widget buildBottomNavigation() {
+    return CropCureBottomNavBar(
+      selectedIndex: _selectedIndex,
+      onItemSelected: _onNavItemSelected,
+    );
   }
 
   @override
@@ -94,509 +112,252 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: background,
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isMobile = constraints.maxWidth < 650;
-
-            return Scrollbar(
-              controller: _scrollController,
-              thumbVisibility: true,
-              trackVisibility: true,
-              interactive: true,
-              thickness: 6,
-              radius: const Radius.circular(10),
-              scrollbarOrientation: ScrollbarOrientation.right,
-              child: SingleChildScrollView(
-                controller: _scrollController,
-                physics: const AlwaysScrollableScrollPhysics(),
+        child: Scrollbar(
+          controller: _scrollController,
+          thumbVisibility: true,
+          thickness: 5,
+          radius: const Radius.circular(10),
+          child: SingleChildScrollView(
+            controller: _scrollController,
+            physics: const BouncingScrollPhysics(),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: 650,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // HEADER
-                    Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          maxWidth: 1200,
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: isMobile ? 18 : 35,
-                            vertical: 18,
-                          ),
-                          child: buildHeader(),
-                        ),
+                    buildHeaderSection(),
+
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
                       ),
-                    ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 22),
 
-                    // FULL WIDTH HERO
-                    buildHeroSlider(isMobile),
+                          buildScanCard(),
 
-                    // MAIN CONTENT
-                    Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          maxWidth: 1200,
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: isMobile ? 18 : 35,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const SizedBox(height: 65),
-                              buildHowCropCureHelps(isMobile),
-                              const SizedBox(height: 65),
-                              buildDiseaseSection(isMobile),
-                              const SizedBox(height: 65),
-                              buildFarmersGuide(isMobile),
-                              const SizedBox(height: 65),
-                              buildRecentActivity(),
-                              const SizedBox(height: 40),
-                            ],
-                          ),
-                        ),
+                          const SizedBox(height: 22),
+
+                          buildWeeklySummary(),
+
+                          const SizedBox(height: 32),
+
+                          buildRecentScans(),
+
+                          const SizedBox(height: 32),
+
+                          buildSeasonalWatch(),
+
+                          const SizedBox(height: 35),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
-            );
-          },
+            ),
+          ),
         ),
       ),
       bottomNavigationBar: buildBottomNavigation(),
     );
   }
 
-  // HEADER
-  Widget buildHeader() {
+  // HEADER SECTION
+  Widget buildHeaderSection() {
+    return Stack(
+      children: [
+        // BACKGROUND IMAGE
+        Positioned.fill(
+          child: Image.asset(
+            'assets/images/hero_bg1.jpg',
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) {
+              return Container(color: background);
+            },
+          ),
+        ),
+
+        // DARK OVERLAY
+        Positioned.fill(
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  background.withValues(alpha: 0.65),
+                  background.withValues(alpha: 0.90),
+                  background,
+                ],
+              ),
+            ),
+          ),
+        ),
+
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            18,
+            17,
+            18,
+            22,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              buildTopBar(),
+
+              const SizedBox(height: 27),
+
+              // GREETING
+              Text(
+                greeting,
+                style: const TextStyle(
+                  color: white,
+                  fontSize: 30,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: -0.5,
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              Row(
+                children: [
+                  const Icon(
+                    Icons.wb_sunny_rounded,
+                    color: gold,
+                    size: 19,
+                  ),
+
+                  const SizedBox(width: 9),
+
+                  const Expanded(
+                    child: Text(
+                      'Ready to check your wheat crop health?',
+                      style: TextStyle(
+                        color: muted,
+                        fontSize: 13,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // TOP BAR
+  Widget buildTopBar() {
     return Row(
       children: [
         Container(
-          height: 45,
-          width: 45,
+          height: 42,
+          width: 42,
           decoration: BoxDecoration(
-            color: limeGreen.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(13),
+            color: surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: border),
           ),
           child: const Icon(
             Icons.eco_rounded,
-            color: limeGreen,
-            size: 28,
+            color: gold,
+            size: 24,
           ),
         ),
-        const SizedBox(width: 12),
+
+        const SizedBox(width: 11),
+
         const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'CropCure',
               style: TextStyle(
-                color: warmWhite,
-                fontSize: 22,
+                color: white,
+                fontSize: 19,
                 fontWeight: FontWeight.bold,
               ),
             ),
+            SizedBox(height: 2),
             Text(
-              'SMART CROP CARE',
+              'LEAF DIAGNOSTICS',
               style: TextStyle(
-                color: grey,
+                color: muted,
                 fontSize: 9,
-                letterSpacing: 2,
+                letterSpacing: 1.5,
                 fontWeight: FontWeight.w600,
               ),
             ),
           ],
         ),
+
         const Spacer(),
-        Container(
-          height: 42,
-          width: 42,
-          decoration: BoxDecoration(
-            color: primaryGreen,
-            borderRadius: BorderRadius.circular(13),
-            border: Border.all(
-              color: borderGreen.withValues(alpha: 0.5),
+
+        // NOTIFICATION BUTTON
+        IconButton(
+          onPressed: _showNotification,
+          icon: const Icon(
+            Icons.notifications_none_rounded,
+            color: white,
+            size: 22,
+          ),
+          style: IconButton.styleFrom(
+            backgroundColor: surface,
+            fixedSize: const Size(42, 42),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(30),
+              side: const BorderSide(color: border),
             ),
           ),
-          child: const Icon(
+        ),
+
+        const SizedBox(width: 9),
+
+        // PROFILE BUTTON
+        IconButton(
+          onPressed: _openProfile,
+          icon: const Icon(
             Icons.person_outline_rounded,
-            color: warmWhite,
+            color: white,
+            size: 22,
           ),
-        ),
-      ],
-    );
-  }
-
-  // HERO SLIDER
-  Widget buildHeroSlider(bool isMobile) {
-    return SizedBox(
-      height: isMobile ? 520 : 590,
-      width: double.infinity,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          PageView.builder(
-            controller: _pageController,
-            itemCount: heroSlides.length,
-            onPageChanged: (index) {
-              setState(() {
-                _currentPage = index;
-              });
-            },
-            itemBuilder: (context, index) {
-              final slide = heroSlides[index];
-
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.asset(
-                    slide['image']!,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Color(0xFF183D27),
-                              Color(0xFF071F12),
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-
-                  // DARK OVERLAY
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [
-                          background.withValues(alpha: 0.88),
-                          background.withValues(alpha: 0.65),
-                          background.withValues(alpha: 0.15),
-                        ],
-                        stops: const [0.0, 0.55, 1.0],
-                      ),
-                    ),
-                  ),
-
-                  // BOTTOM GRADIENT
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
-                        colors: [
-                          background.withValues(alpha: 0.55),
-                          Colors.transparent,
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-
-          // HERO TEXT
-          Positioned.fill(
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: isMobile ? 25 : 75,
-                vertical: isMobile ? 45 : 65,
-              ),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: 700,
-                  ),
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 450),
-                    child: Column(
-                      key: ValueKey(_currentPage),
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          heroSlides[_currentPage]['tag']!,
-                          style: const TextStyle(
-                            color: lightLime,
-                            fontSize: 11,
-                            letterSpacing: 2,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 27),
-                        Text(
-                          heroSlides[_currentPage]['title']!,
-                          style: TextStyle(
-                            color: warmWhite,
-                            fontSize: isMobile ? 34 : 58,
-                            height: 1.12,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        Text(
-                          heroSlides[_currentPage]['highlight']!,
-                          style: TextStyle(
-                            color: lightLime,
-                            fontSize: isMobile ? 34 : 58,
-                            height: 1.12,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 22),
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            maxWidth: 620,
-                          ),
-                          child: Text(
-                            heroSlides[_currentPage]['subtitle']!,
-                            style: TextStyle(
-                              color: warmWhite.withValues(alpha: 0.9),
-                              fontSize: isMobile ? 13 : 16,
-                              height: 1.8,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+          style: IconButton.styleFrom(
+            backgroundColor: surface,
+            fixedSize: const Size(42, 42),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(30),
+              side: const BorderSide(color: border),
             ),
           ),
-
-          // SLIDER INDICATORS
-          Positioned(
-            bottom: 25,
-            left: 0,
-            right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                heroSlides.length,
-                (index) {
-                  final selected = _currentPage == index;
-
-                  return AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    height: 7,
-                    width: selected ? 30 : 7,
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? limeGreen
-                          : warmWhite.withValues(alpha: 0.55),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // SECTION HEADING
-  Widget buildSectionHeading(
-    String tag,
-    String title,
-    String subtitle,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          tag.toUpperCase(),
-          style: const TextStyle(
-            color: lightLime,
-            fontSize: 11,
-            letterSpacing: 2,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 10),
-        const SizedBox(height: 0),
-        Text(
-          title,
-          style: const TextStyle(
-            color: warmWhite,
-            fontSize: 28,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          subtitle,
-          style: const TextStyle(
-            color: grey,
-            fontSize: 14,
-            height: 1.6,
-          ),
         ),
       ],
     );
   }
 
-  // HOW CROPCURE HELPS - RESPONSIVE TIMELINE
-  Widget buildHowCropCureHelps(bool isMobile) {
-    final steps = [
-      {
-        'number': '01',
-        'icon': Icons.photo_camera_rounded,
-        'title': 'Upload Leaf Image',
-        'description':
-            'Capture a clear picture of your wheat leaf or select one from your gallery.',
-      },
-      {
-        'number': '02',
-        'icon': Icons.psychology_rounded,
-        'title': 'AI Disease Detection',
-        'description':
-            'Our intelligent system analyzes the image to identify possible wheat leaf diseases.',
-      },
-      {
-        'number': '03',
-        'icon': Icons.biotech_rounded,
-        'title': 'Understand the Disease',
-        'description':
-            'Explore disease symptoms, causes and useful information about your crop.',
-      },
-      {
-        'number': '04',
-        'icon': Icons.spa_rounded,
-        'title': 'Get Treatment Guidance',
-        'description':
-            'Discover practical management suggestions to support healthier wheat crops.',
-      },
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        buildSectionHeading(
-          'SIMPLE PROCESS',
-          'How CropCure Helps',
-          'A simple way to understand your wheat crop health.',
-        ),
-        const SizedBox(height: 40),
-
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final width = constraints.maxWidth;
-
-            // RESPONSIVE CARD WIDTH
-            final double cardWidth;
-
-            if (width < 350) {
-              cardWidth = width * 0.84;
-            } else if (width < 450) {
-              cardWidth = width * 0.78;
-            } else if (width < 650) {
-              cardWidth = width * 0.72;
-            } else if (width < 900) {
-              cardWidth = width * 0.43;
-            } else {
-              cardWidth = width * 0.38;
-            }
-
-            // RESPONSIVE CARD HEIGHT AND SPACING
-            final double cardHeight;
-            final double stride;
-
-            if (width < 350) {
-              cardHeight = 200;
-              stride = 235;
-            } else if (width < 650) {
-              cardHeight = 190;
-              stride = 225;
-            } else if (width < 900) {
-              cardHeight = 180;
-              stride = 210;
-            } else {
-              cardHeight = 165;
-              stride = 195;
-            }
-
-            final sectionHeight =
-                (stride * (steps.length - 1)) + cardHeight;
-
-            return SizedBox(
-              width: width,
-              height: sectionHeight,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  // CONNECTING LINE
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: HelpTimelinePainter(
-                        cardWidth: cardWidth,
-                        cardHeight: cardHeight,
-                        stride: stride,
-                        lineColor: limeGreen,
-                      ),
-                    ),
-                  ),
-
-                  // ALTERNATING RESPONSIVE CARDS
-                  for (int index = 0; index < steps.length; index++)
-                    Positioned(
-                      top: index * stride,
-                      left: index.isEven ? 0 : width - cardWidth,
-                      width: cardWidth,
-                      height: cardHeight,
-                      child: buildHelpStepCard(
-                        steps[index],
-                        width,
-                      ),
-                    ),
-                ],
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  // HELP STEP CARD
-  Widget buildHelpStepCard(
-    Map<String, dynamic> step,
-    double availableWidth,
-  ) {
-    final bool smallMobile = availableWidth < 350;
-    final bool mobile = availableWidth < 650;
-
-    final double cardPadding = smallMobile ? 13 : mobile ? 15 : 19;
-    final double iconSize = smallMobile ? 38 : 43;
-    final double titleSize = smallMobile ? 14 : mobile ? 15 : 17;
-    final double descriptionSize = smallMobile ? 10 : mobile ? 11 : 12;
-
+  // PRIMARY SCAN CARD
+  Widget buildScanCard() {
     return Container(
-      padding: EdgeInsets.all(cardPadding),
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: primaryGreen.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: limeGreen.withValues(alpha: 0.5),
-          width: 1,
-        ),
+        color: surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.16),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
+            color: Colors.black.withValues(alpha: 0.15),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
@@ -605,51 +366,92 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Row(
             children: [
-              Container(
-                height: iconSize,
-                width: iconSize,
-                decoration: BoxDecoration(
-                  color: limeGreen.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: Icon(
-                  step['icon'] as IconData,
-                  color: lightLime,
-                  size: smallMobile ? 21 : 23,
+              const Expanded(
+                child: Text(
+                  'Check Your Crop Health',
+                  style: TextStyle(
+                    color: white,
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-              const Spacer(),
-              Text(
-                step['number'] as String,
-                style: TextStyle(
-                  color: lightLime,
-                  fontSize: smallMobile ? 21 : 24,
-                  fontWeight: FontWeight.bold,
-                ),
+
+              const Icon(
+                Icons.center_focus_strong_rounded,
+                color: green,
+                size: 25,
               ),
             ],
           ),
-          SizedBox(height: smallMobile ? 10 : 12),
-          Text(
-            step['title'] as String,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+
+          const SizedBox(height: 11),
+
+          const Text(
+            'Place one wheat leaf inside the frame in natural daylight for an instant disease diagnosis.',
             style: TextStyle(
-              color: warmWhite,
-              fontSize: titleSize,
-              fontWeight: FontWeight.bold,
+              color: muted,
+              fontSize: 13,
+              height: 1.7,
             ),
           ),
-          const SizedBox(height: 7),
-          Expanded(
-            child: Text(
-              step['description'] as String,
-              maxLines: mobile ? 4 : 3,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: grey,
-                fontSize: descriptionSize,
-                height: 1.45,
+
+          const SizedBox(height: 23),
+
+          // SCAN BUTTON
+          SizedBox(
+            width: double.infinity,
+            height: 49,
+            child: ElevatedButton.icon(
+              onPressed: _openScan,
+              icon: const Icon(
+                Icons.photo_camera_rounded,
+                size: 21,
+              ),
+              label: const Text(
+                'Scan a Leaf',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: gold,
+                foregroundColor: background,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(11),
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 11),
+
+          // GALLERY BUTTON
+          SizedBox(
+            width: double.infinity,
+            height: 49,
+            child: OutlinedButton.icon(
+              onPressed: _openScan,
+              icon: const Icon(
+                Icons.photo_library_outlined,
+                size: 21,
+              ),
+              label: const Text(
+                'Choose from Gallery',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: surfaceLow,
+                foregroundColor: white,
+                side: const BorderSide(color: border),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(11),
+                ),
               ),
             ),
           ),
@@ -658,114 +460,96 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // DISEASE SECTION
-  Widget buildDiseaseSection(bool isMobile) {
-    final diseases = [
-      {
-        'name': 'Yellow Rust',
-        'scientific': 'Puccinia striiformis',
-        'description':
-            'Yellow-orange stripes or pustules appear on wheat leaves.',
-        'icon': Icons.warning_amber_rounded,
-      },
-      {
-        'name': 'Brown Rust',
-        'scientific': 'Puccinia triticina',
-        'description':
-            'Small brown circular pustules develop on leaf surfaces.',
-        'icon': Icons.coronavirus_outlined,
-      },
-      {
-        'name': 'Powdery Mildew',
-        'scientific': 'Blumeria graminis',
-        'description':
-            'White powder-like patches develop on leaves and stems.',
-        'icon': Icons.grain_rounded,
-      },
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  // WEEKLY SUMMARY
+  Widget buildWeeklySummary() {
+    return Row(
       children: [
-        buildSectionHeading(
-          'WHEAT LEAF DISEASES',
-          'Know Your Crop',
-          'Learn about common wheat leaf diseases and their symptoms.',
+        Expanded(
+          child: buildSummaryCard(
+            title: 'Scans This Week',
+            value: '—',
+            subtitle: 'Start tracking scans',
+            icon: Icons.eco_rounded,
+            iconColor: green,
+          ),
         ),
-        const SizedBox(height: 30),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final width = isMobile
-                ? constraints.maxWidth
-                : (constraints.maxWidth - 30) / 3;
 
-            return Wrap(
-              spacing: 15,
-              runSpacing: 15,
-              children: diseases.map((disease) {
-                return SizedBox(
-                  width: width,
-                  child: buildDiseaseCard(disease),
-                );
-              }).toList(),
-            );
-          },
+        const SizedBox(width: 13),
+
+        Expanded(
+          child: buildSummaryCard(
+            title: 'Need Attention',
+            value: '—',
+            subtitle: 'No alerts recorded',
+            icon: Icons.warning_amber_rounded,
+            iconColor: gold,
+          ),
         ),
       ],
     );
   }
 
-  Widget buildDiseaseCard(Map<String, dynamic> disease) {
+  Widget buildSummaryCard({
+    required String title,
+    required String value,
+    required String subtitle,
+    required IconData icon,
+    required Color iconColor,
+  }) {
     return Container(
-      padding: const EdgeInsets.all(22),
+      constraints: const BoxConstraints(
+        minHeight: 135,
+      ),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: primaryGreen,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: borderGreen.withValues(alpha: 0.55),
-        ),
+        color: surface,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            height: 48,
-            width: 48,
-            decoration: BoxDecoration(
-              color: limeGreen.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(
-              disease['icon'] as IconData,
-              color: lightLime,
-              size: 25,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 2,
+                  style: const TextStyle(
+                    color: muted,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+
+              Icon(
+                icon,
+                color: iconColor,
+                size: 19,
+              ),
+            ],
           ),
-          const SizedBox(height: 20),
+
+          const SizedBox(height: 13),
+
           Text(
-            disease['name'] as String,
-            style: const TextStyle(
-              color: warmWhite,
-              fontSize: 18,
+            value,
+            style: TextStyle(
+              color: iconColor,
+              fontSize: 26,
               fontWeight: FontWeight.bold,
             ),
           ),
+
           const SizedBox(height: 5),
+
           Text(
-            disease['scientific'] as String,
+            subtitle,
+            maxLines: 2,
             style: const TextStyle(
-              color: lightLime,
+              color: muted,
               fontSize: 11,
-              fontStyle: FontStyle.italic,
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            disease['description'] as String,
-            style: const TextStyle(
-              color: grey,
-              fontSize: 13,
-              height: 1.6,
             ),
           ),
         ],
@@ -773,171 +557,74 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // FARMER GUIDE
-  Widget buildFarmersGuide(bool isMobile) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(isMobile ? 22 : 35),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            Color(0xFF1C432C),
-            Color(0xFF102B1B),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(25),
-        border: Border.all(
-          color: limeGreen.withValues(alpha: 0.35),
-        ),
-      ),
-      child: isMobile
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                buildGuideContent(),
-                const SizedBox(height: 25),
-                buildGuideIcon(),
-              ],
-            )
-          : Row(
-              children: [
-                Expanded(child: buildGuideContent()),
-                const SizedBox(width: 25),
-                buildGuideIcon(),
-              ],
-            ),
-    );
-  }
-
-  Widget buildGuideContent() {
+  // RECENT SCANS
+  Widget buildRecentScans() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'FARMER\'S GUIDE',
-          style: TextStyle(
-            color: lightLime,
-            fontSize: 11,
-            letterSpacing: 2,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 13),
-        const Text(
-          'A Little Care Goes a Long Way',
-          style: TextStyle(
-            color: warmWhite,
-            fontSize: 25,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 12),
-        const Text(
-          'Regularly inspect your wheat plants, look for unusual leaf changes and take timely action to maintain crop health.',
-          style: TextStyle(
-            color: grey,
-            fontSize: 14,
-            height: 1.7,
-          ),
-        ),
-        const SizedBox(height: 22),
-        ElevatedButton(
-          onPressed: () {
+        buildSectionTitle(
+          'Recent Scans',
+          'View All',
+          () {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Farmer guide will be available soon.'),
+                content: Text(
+                  'Your scan history will be available here.',
+                ),
               ),
             );
           },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: limeGreen,
-            foregroundColor: darkGreen,
-            padding: const EdgeInsets.symmetric(
-              horizontal: 22,
-              vertical: 14,
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-          child: const Text(
-            'Explore Guide',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
         ),
-      ],
-    );
-  }
 
-  Widget buildGuideIcon() {
-    return Container(
-      height: 145,
-      width: 145,
-      decoration: BoxDecoration(
-        color: limeGreen.withValues(alpha: 0.13),
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: limeGreen.withValues(alpha: 0.35),
-          width: 2,
-        ),
-      ),
-      child: const Icon(
-        Icons.agriculture_rounded,
-        color: lightLime,
-        size: 75,
-      ),
-    );
-  }
+        const SizedBox(height: 15),
 
-  // RECENT ACTIVITY
-  Widget buildRecentActivity() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        buildSectionHeading(
-          'YOUR RECORDS',
-          'Recent Activity',
-          'Keep track of your recent crop disease checks.',
-        ),
-        const SizedBox(height: 25),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(
-            vertical: 35,
-            horizontal: 20,
+            vertical: 28,
+            horizontal: 18,
           ),
           decoration: BoxDecoration(
-            color: primaryGreen,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: borderGreen.withValues(alpha: 0.5),
-            ),
+            color: surface,
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(color: border),
           ),
           child: Column(
             children: [
-              Icon(
-                Icons.history_rounded,
-                size: 42,
-                color: limeGreen.withValues(alpha: 0.8),
+              Container(
+                height: 52,
+                width: 52,
+                decoration: BoxDecoration(
+                  color: green.withValues(alpha: 0.10),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.history_rounded,
+                  color: green,
+                  size: 27,
+                ),
               ),
-              const SizedBox(height: 15),
+
+              const SizedBox(height: 13),
+
               const Text(
-                'No Recent Activity',
+                'No Recent Scans',
                 style: TextStyle(
-                  color: warmWhite,
-                  fontSize: 17,
+                  color: white,
+                  fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 8),
+
+              const SizedBox(height: 7),
+
               const Text(
-                'Your disease detection history will appear here.',
+                'Your wheat leaf disease detection results will appear here.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: grey,
-                  fontSize: 13,
+                  color: muted,
+                  fontSize: 12,
+                  height: 1.6,
                 ),
               ),
             ],
@@ -947,173 +634,181 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // BOTTOM NAVIGATION
-  Widget buildBottomNavigation() {
-    final items = [
-      {'icon': Icons.home_rounded, 'label': 'Home'},
-      {'icon': Icons.document_scanner_rounded, 'label': 'Detect'},
-      {'icon': Icons.history_rounded, 'label': 'History'},
-      {'icon': Icons.person_outline_rounded, 'label': 'Profile'},
-    ];
-
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF0C2417),
-        border: Border(
-          top: BorderSide(
-            color: borderGreen.withValues(alpha: 0.45),
-          ),
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 9,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(
-              items.length,
-              (index) {
-                final selected = _selectedIndex == index;
-
-                return InkWell(
-                  onTap: () {
-                    setState(() {
-                      _selectedIndex = index;
-                    });
-                  },
-                  borderRadius: BorderRadius.circular(14),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 15,
-                      vertical: 9,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? limeGreen.withValues(alpha: 0.14)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          items[index]['icon'] as IconData,
-                          color: selected ? lightLime : grey,
-                          size: 23,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          items[index]['label'] as String,
-                          style: TextStyle(
-                            color: selected ? lightLime : grey,
-                            fontSize: 10,
-                            fontWeight: selected
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
+  // SECTION TITLE
+  Widget buildSectionTitle(
+    String title,
+    String action,
+    VoidCallback onTap,
+  ) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(
+              color: white,
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
             ),
           ),
         ),
-      ),
+
+        GestureDetector(
+          onTap: onTap,
+          child: Text(
+            action,
+            style: const TextStyle(
+              color: gold,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // SEASONAL WATCH
+  Widget buildSeasonalWatch() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        buildSectionTitle(
+          'Seasonal Watch',
+          'Open Library',
+          () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const LibraryComingSoonPage(),
+              ),
+            );
+          },
+        ),
+
+        const SizedBox(height: 15),
+
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: surface,
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(color: border),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // DISEASE ICON
+              Container(
+                height: 75,
+                width: 75,
+                decoration: BoxDecoration(
+                  color: gold.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.grass_rounded,
+                  color: gold,
+                  size: 38,
+                ),
+              ),
+
+              const SizedBox(width: 14),
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Septoria Leaf Blotch',
+                      style: TextStyle(
+                        color: white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    const Text(
+                      'Check lower leaves after morning dew for pale tan lesions with dark specks.',
+                      style: TextStyle(
+                        color: muted,
+                        fontSize: 12,
+                        height: 1.6,
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                const LibraryComingSoonPage(),
+                          ),
+                        );
+                      },
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Read Cure & Prevention',
+                            style: TextStyle(
+                              color: gold,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+
+                          SizedBox(width: 5),
+
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            color: gold,
+                            size: 15,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
 
-// CURVED HELP TIMELINE CONNECTOR
-class HelpTimelinePainter extends CustomPainter {
-  final double cardWidth;
-  final double cardHeight;
-  final double stride;
-  final Color lineColor;
-
-  HelpTimelinePainter({
-    required this.cardWidth,
-    required this.cardHeight,
-    required this.stride,
-    required this.lineColor,
-  });
+// LIBRARY PLACEHOLDER
+class LibraryComingSoonPage extends StatelessWidget {
+  const LibraryComingSoonPage({super.key});
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final linePaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..shader = const LinearGradient(
-        colors: [
-          Color(0xFF35A7D0),
-          Color(0xFF32BFA9),
-          Color(0xFF8BC53F),
-        ],
-      ).createShader(Offset.zero & size);
-
-    final dotPaint = Paint()
-      ..color = lineColor
-      ..style = PaintingStyle.fill;
-
-    for (int index = 0; index < 3; index++) {
-      // INNER EDGES OF ALTERNATING CARDS
-      final currentCardIsLeft = index.isEven;
-
-      final startX = currentCardIsLeft
-          ? cardWidth
-          : size.width - cardWidth;
-
-      final endX = currentCardIsLeft
-          ? size.width - cardWidth
-          : cardWidth;
-
-      final startY = (index * stride) + (cardHeight / 2);
-      final endY = ((index + 1) * stride) + (cardHeight / 2);
-
-      final middleX = size.width / 2;
-      final verticalDistance = endY - startY;
-
-      final path = Path()
-        ..moveTo(startX, startY)
-        ..cubicTo(
-          middleX,
-          startY + verticalDistance * 0.30,
-          middleX,
-          endY - verticalDistance * 0.30,
-          endX,
-          endY,
-        );
-
-      canvas.drawPath(path, linePaint);
-
-      // CONNECTOR DOTS
-      canvas.drawCircle(
-        Offset(startX, startY),
-        4,
-        dotPaint,
-      );
-
-      canvas.drawCircle(
-        Offset(endX, endY),
-        4,
-        dotPaint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant HelpTimelinePainter oldDelegate) {
-    return oldDelegate.cardWidth != cardWidth ||
-        oldDelegate.cardHeight != cardHeight ||
-        oldDelegate.stride != stride ||
-        oldDelegate.lineColor != lineColor;
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: _HomeScreenState.background,
+      appBar: AppBar(
+        backgroundColor: _HomeScreenState.surface,
+        foregroundColor: _HomeScreenState.white,
+        elevation: 0,
+        title: const Text('Disease Library'),
+      ),
+      body: const Center(
+        child: Text(
+          'Library Page Coming Soon',
+          style: TextStyle(
+            color: _HomeScreenState.white,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
   }
 }

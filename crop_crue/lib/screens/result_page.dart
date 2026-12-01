@@ -1,12 +1,18 @@
+
 import 'package:flutter/material.dart';
+import 'package:crop_crue/screens/home_screen.dart';
+import 'package:crop_crue/screens/scan_page.dart';
+import 'package:crop_crue/screens/profile_page.dart';
+import 'package:crop_crue/widgets/bottom_nav_bar.dart';
+import 'package:crop_crue/screens/library_page.dart';
 
 // Model class: Baad mein backend/ML model ka real data yahan aayega
 class ScanResultData {
   final String diseaseName;
-  final double confidence; // 0.0 to 1.0 (e.g. 0.92 for 92%)
+  final double confidence;
   final String pathogenType;
   final String mainSymptom;
-  final String? leafImagePath; // Baad mein picked/captured image ka path aayega
+  final String? leafImagePath;
   final String? leafAssetFallback;
 
   const ScanResultData({
@@ -19,7 +25,7 @@ class ScanResultData {
   });
 }
 
-// Result Screen with dark green background
+// Result Screen
 class ScanResultPage extends StatefulWidget {
   final ScanResultData result;
 
@@ -35,65 +41,62 @@ class ScanResultPage extends StatefulWidget {
   static const Color wheatGold = Color(0xFFE6BE6A);
   static const Color badgeBg = Color(0xFF2A2415);
   static const Color badgeText = Color(0xFFFFD56B);
-  static const Color bottomNavLight = Color(0xFFF3F6F4);
-  static const Color bottomNavActivePill = Color(0xFFDDECE2);
 
   @override
   State<ScanResultPage> createState() => _ScanResultPageState();
 }
 
 class _ScanResultPageState extends State<ScanResultPage> {
-  int _selectedIndex = 0;
 
+  // Bottom Navigation
   void _onNavTap(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-
     if (index == 0) {
-      Navigator.pop(context);
-      return;
-    }
-
-    final labels = ['Scan', 'Library', 'History', 'Profile'];
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('${labels[index]} page will be connected here.'),
-          behavior: SnackBarBehavior.floating,
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const HomeScreen(),
         ),
       );
-  }
-
-  Widget _buildNavIcon({
-    required IconData icon,
-    required bool isSelected,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-      decoration: BoxDecoration(
-        color: isSelected
-            ? ScanResultPage.bottomNavActivePill
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Icon(
-        icon,
-        color: isSelected
-            ? ScanResultPage.pageBgDarkGreen
-            : const Color(0xFF4A5D50),
-      ),
-    );
+    } else if (index == 1) {
+      // Scan page par wapas jao
+      if (Navigator.canPop(context)) {
+        Navigator.pop(context);
+      } else {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const ScanPage(),
+          ),
+        );
+      }
+    } else if (index == 2) {
+      // Library page
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const LibraryPage(),
+        ),
+      );
+    } else if (index == 3) {
+      // Profile page
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const ProfilePage(),
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final result = widget.result;
-    final int confidencePercent = (result.confidence * 100).round();
+    final int confidencePercent =
+        (result.confidence.clamp(0.0, 1.0) * 100).round();
 
     return Scaffold(
       backgroundColor: ScanResultPage.pageBgDarkGreen,
+
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -104,12 +107,15 @@ class _ScanResultPageState extends State<ScanResultPage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 500),
               child: SingleChildScrollView(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Leaf Image Preview Card ("Your leaf photo")
+
+                    // Leaf Image Preview Card
                     Container(
                       width: double.infinity,
                       height: 135,
@@ -117,8 +123,9 @@ class _ScanResultPageState extends State<ScanResultPage> {
                         color: ScanResultPage.cardDarkGreen,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color:
-                              ScanResultPage.accentMint.withValues(alpha: 0.25),
+                          color: ScanResultPage.accentMint.withValues(
+                            alpha: 0.25,
+                          ),
                           width: 1.5,
                         ),
                         boxShadow: [
@@ -134,11 +141,12 @@ class _ScanResultPageState extends State<ScanResultPage> {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            // Filhaal placeholder/asset image; baad mein File(result.leafImagePath!) use kar sakti hain
                             Image.asset(
-                              result.leafAssetFallback ?? 'assets/images/bg.jpg',
+                              result.leafAssetFallback ??
+                                  'assets/images/bg.jpg',
                               fit: BoxFit.cover,
                             ),
+
                             Container(
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
@@ -151,6 +159,7 @@ class _ScanResultPageState extends State<ScanResultPage> {
                                 ),
                               ),
                             ),
+
                             Positioned(
                               left: 10,
                               bottom: 10,
@@ -189,13 +198,16 @@ class _ScanResultPageState extends State<ScanResultPage> {
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 12),
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: ScanResultPage.cardDarkGreen,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color:
-                              ScanResultPage.accentMint.withValues(alpha: 0.25),
+                          color: ScanResultPage.accentMint.withValues(
+                            alpha: 0.25,
+                          ),
                           width: 1.5,
                         ),
                         boxShadow: [
@@ -235,7 +247,9 @@ class _ScanResultPageState extends State<ScanResultPage> {
                                     ),
                                   ),
                                 ),
+
                                 const SizedBox(height: 6),
+
                                 Text(
                                   result.diseaseName,
                                   style: const TextStyle(
@@ -247,14 +261,17 @@ class _ScanResultPageState extends State<ScanResultPage> {
                               ],
                             ),
                           ),
+
                           const SizedBox(width: 10),
-                          // Audio / Speaker icon button (Wheat golden)
+
+                          // Audio Button
                           InkWell(
                             onTap: () {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text(
-                                      'Audio feature will be added later.'),
+                                    'Audio feature will be added later.',
+                                  ),
                                   behavior: SnackBarBehavior.floating,
                                 ),
                               );
@@ -284,13 +301,16 @@ class _ScanResultPageState extends State<ScanResultPage> {
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 12),
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: ScanResultPage.cardDarkGreen,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color:
-                              ScanResultPage.accentMint.withValues(alpha: 0.25),
+                          color: ScanResultPage.accentMint.withValues(
+                            alpha: 0.25,
+                          ),
                           width: 1.5,
                         ),
                         boxShadow: [
@@ -314,6 +334,7 @@ class _ScanResultPageState extends State<ScanResultPage> {
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
+
                               Text(
                                 '$confidencePercent%',
                                 style: const TextStyle(
@@ -324,14 +345,17 @@ class _ScanResultPageState extends State<ScanResultPage> {
                               ),
                             ],
                           ),
+
                           const SizedBox(height: 8),
+
                           ClipRRect(
                             borderRadius: BorderRadius.circular(10),
                             child: LinearProgressIndicator(
                               value: result.confidence.clamp(0.0, 1.0),
                               minHeight: 7,
                               backgroundColor: const Color(0xFF1F3E2B),
-                              valueColor: const AlwaysStoppedAnimation<Color>(
+                              valueColor:
+                                  const AlwaysStoppedAnimation<Color>(
                                 ScanResultPage.wheatGold,
                               ),
                             ),
@@ -346,13 +370,16 @@ class _ScanResultPageState extends State<ScanResultPage> {
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 12),
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: ScanResultPage.cardDarkGreen,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color:
-                              ScanResultPage.accentMint.withValues(alpha: 0.25),
+                          color: ScanResultPage.accentMint.withValues(
+                            alpha: 0.25,
+                          ),
                           width: 1.5,
                         ),
                         boxShadow: [
@@ -381,11 +408,16 @@ class _ScanResultPageState extends State<ScanResultPage> {
                                     color: Colors.white,
                                   ),
                                 ),
-                                TextSpan(text: result.pathogenType),
+
+                                TextSpan(
+                                  text: result.pathogenType,
+                                ),
                               ],
                             ),
                           ),
+
                           const SizedBox(height: 6),
+
                           RichText(
                             text: TextSpan(
                               style: const TextStyle(
@@ -401,7 +433,10 @@ class _ScanResultPageState extends State<ScanResultPage> {
                                     color: Colors.white,
                                   ),
                                 ),
-                                TextSpan(text: result.mainSymptom),
+
+                                TextSpan(
+                                  text: result.mainSymptom,
+                                ),
                               ],
                             ),
                           ),
@@ -411,7 +446,7 @@ class _ScanResultPageState extends State<ScanResultPage> {
 
                     const SizedBox(height: 12),
 
-                    // Primary Button: View cure and prevention (Wheat golden)
+                    // View Cure and Prevention Button
                     SizedBox(
                       width: double.infinity,
                       height: 44,
@@ -420,14 +455,16 @@ class _ScanResultPageState extends State<ScanResultPage> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text(
-                                  'Cure and prevention page will be added later.'),
+                                'Cure and prevention page will be added later.',
+                              ),
                               behavior: SnackBarBehavior.floating,
                             ),
                           );
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: ScanResultPage.wheatGold,
-                          foregroundColor: ScanResultPage.pageBgDarkGreen,
+                          foregroundColor:
+                              ScanResultPage.pageBgDarkGreen,
                           elevation: 3,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -445,7 +482,7 @@ class _ScanResultPageState extends State<ScanResultPage> {
 
                     const SizedBox(height: 8),
 
-                    // Secondary Button: Scan another leaf (Wheat golden outline)
+                    // Scan Another Leaf Button
                     SizedBox(
                       width: double.infinity,
                       height: 44,
@@ -480,63 +517,11 @@ class _ScanResultPageState extends State<ScanResultPage> {
           ),
         ),
       ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: ScanResultPage.bottomNavLight,
-          border: Border(
-            top: BorderSide(
-              color: Colors.black.withValues(alpha: 0.08),
-            ),
-          ),
-        ),
-        child: SafeArea(
-          top: false,
-          child: BottomNavigationBar(
-            currentIndex: _selectedIndex,
-            onTap: _onNavTap,
-            type: BottomNavigationBarType.fixed,
-            backgroundColor: Colors.transparent,
-            selectedItemColor: ScanResultPage.pageBgDarkGreen,
-            unselectedItemColor: const Color(0xFF4A5D50),
-            selectedFontSize: 11,
-            unselectedFontSize: 10,
-            elevation: 0,
-            items: [
-              BottomNavigationBarItem(
-                icon: _buildNavIcon(
-                  icon: Icons.document_scanner_outlined,
-                  isSelected: _selectedIndex == 0,
-                ),
-                activeIcon: _buildNavIcon(
-                  icon: Icons.document_scanner,
-                  isSelected: true,
-                ),
-                label: 'Scan',
-              ),
-              BottomNavigationBarItem(
-                icon: _buildNavIcon(
-                  icon: Icons.book_outlined,
-                  isSelected: _selectedIndex == 1,
-                ),
-                label: 'Library',
-              ),
-              BottomNavigationBarItem(
-                icon: _buildNavIcon(
-                  icon: Icons.history_outlined,
-                  isSelected: _selectedIndex == 2,
-                ),
-                label: 'History',
-              ),
-              BottomNavigationBarItem(
-                icon: _buildNavIcon(
-                  icon: Icons.person_outline,
-                  isSelected: _selectedIndex == 3,
-                ),
-                label: 'Profile',
-              ),
-            ],
-          ),
-        ),
+
+      // Shared Bottom Navigation Bar
+      bottomNavigationBar: CropCureBottomNavBar(
+        selectedIndex: 1,
+        onItemSelected: _onNavTap,
       ),
     );
   }
