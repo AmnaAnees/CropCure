@@ -1,11 +1,16 @@
 
 import 'package:flutter/material.dart';
+<<<<<<< Updated upstream
 import 'package:crop_crue/screens/home_screen.dart';
 import 'package:crop_crue/screens/scan_page.dart';
 import 'package:crop_crue/screens/profile_page.dart';
 import 'package:crop_crue/widgets/bottom_nav_bar.dart';
 import 'package:crop_crue/screens/library_page.dart';
 
+=======
+import 'package:crop_crue/screens/history_page.dart';
+import 'package:crop_crue/screens/library_page.dart';
+>>>>>>> Stashed changes
 // Model class: Baad mein backend/ML model ka real data yahan aayega
 class ScanResultData {
   final String diseaseName;
@@ -29,10 +34,7 @@ class ScanResultData {
 class ScanResultPage extends StatefulWidget {
   final ScanResultData result;
 
-  const ScanResultPage({
-    super.key,
-    required this.result,
-  });
+  const ScanResultPage({super.key, required this.result});
 
   static const Color pageBgDarkGreen = Color(0xFF0A1C12);
   static const Color cardDarkGreen = Color(0xFF142C1E);
@@ -48,9 +50,27 @@ class ScanResultPage extends StatefulWidget {
 
 class _ScanResultPageState extends State<ScanResultPage> {
 
+<<<<<<< Updated upstream
   // Bottom Navigation
+=======
+  @override
+  void initState() {
+    super.initState();
+    ScanHistory.add(
+      ScanHistoryEntry(
+        diseaseName: widget.result.diseaseName,
+        confidence: widget.result.confidence,
+        pathogenType: widget.result.pathogenType,
+        mainSymptom: widget.result.mainSymptom,
+        scannedAt: DateTime.now(),
+      ),
+    );
+  }
+
+>>>>>>> Stashed changes
   void _onNavTap(int index) {
     if (index == 0) {
+<<<<<<< Updated upstream
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
@@ -86,6 +106,65 @@ class _ScanResultPageState extends State<ScanResultPage> {
         ),
       );
     }
+=======
+      Navigator.pop(context);
+      return;
+    }
+
+    if (index == 1) {
+      Navigator.of(context).push<void>(LibraryPage.route()).then((_) {
+        if (mounted) {
+          setState(() {
+            _selectedIndex = 0;
+          });
+        }
+      });
+      return;
+    }
+
+    if (index == 2) {
+      Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => const HistoryPage(),
+        ),
+      ).then((_) {
+        if (mounted) {
+          setState(() {
+            _selectedIndex = 0;
+          });
+        }
+      });
+      return;
+    }
+
+    final labels = ['Scan', 'Library', 'History', 'Profile'];
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${labels[index]} page will be connected here.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
+  Widget _buildNavIcon({required IconData icon, required bool isSelected}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      decoration: BoxDecoration(
+        color: isSelected
+            ? ScanResultPage.bottomNavActivePill
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Icon(
+        icon,
+        color: isSelected
+            ? ScanResultPage.pageBgDarkGreen
+            : const Color(0xFF4A5D50),
+      ),
+    );
+>>>>>>> Stashed changes
   }
 
   @override
@@ -173,8 +252,9 @@ class _ScanResultPageState extends State<ScanResultPage> {
                                       .withValues(alpha: 0.85),
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
-                                    color: ScanResultPage.accentMint
-                                        .withValues(alpha: 0.3),
+                                    color: ScanResultPage.accentMint.withValues(
+                                      alpha: 0.3,
+                                    ),
                                   ),
                                 ),
                                 child: const Text(
@@ -517,11 +597,69 @@ class _ScanResultPageState extends State<ScanResultPage> {
           ),
         ),
       ),
+<<<<<<< Updated upstream
 
       // Shared Bottom Navigation Bar
       bottomNavigationBar: CropCureBottomNavBar(
         selectedIndex: 1,
         onItemSelected: _onNavTap,
+=======
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: ScanResultPage.bottomNavLight,
+          border: Border(
+            top: BorderSide(color: Colors.black.withValues(alpha: 0.08)),
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: BottomNavigationBar(
+            currentIndex: _selectedIndex,
+            onTap: _onNavTap,
+            type: BottomNavigationBarType.fixed,
+            backgroundColor: Colors.transparent,
+            selectedItemColor: ScanResultPage.pageBgDarkGreen,
+            unselectedItemColor: const Color(0xFF4A5D50),
+            selectedFontSize: 11,
+            unselectedFontSize: 10,
+            elevation: 0,
+            items: [
+              BottomNavigationBarItem(
+                icon: _buildNavIcon(
+                  icon: Icons.document_scanner_outlined,
+                  isSelected: _selectedIndex == 0,
+                ),
+                activeIcon: _buildNavIcon(
+                  icon: Icons.document_scanner,
+                  isSelected: true,
+                ),
+                label: 'Scan',
+              ),
+              BottomNavigationBarItem(
+                icon: _buildNavIcon(
+                  icon: Icons.book_outlined,
+                  isSelected: _selectedIndex == 1,
+                ),
+                label: 'Library',
+              ),
+              BottomNavigationBarItem(
+                icon: _buildNavIcon(
+                  icon: Icons.history_outlined,
+                  isSelected: _selectedIndex == 2,
+                ),
+                label: 'History',
+              ),
+              BottomNavigationBarItem(
+                icon: _buildNavIcon(
+                  icon: Icons.person_outline,
+                  isSelected: _selectedIndex == 3,
+                ),
+                label: 'Profile',
+              ),
+            ],
+          ),
+        ),
+>>>>>>> Stashed changes
       ),
     );
   }

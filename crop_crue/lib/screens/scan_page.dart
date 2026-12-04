@@ -1,11 +1,17 @@
 
 import 'package:flutter/material.dart';
+<<<<<<< Updated upstream
 
 import 'package:crop_crue/screens/result_page.dart';
 import 'package:crop_crue/screens/home_screen.dart' show HomeScreen;
 import 'package:crop_crue/screens/profile_page.dart';
 import 'package:crop_crue/widgets/bottom_nav_bar.dart';
 
+=======
+import 'package:crop_crue/screens/history_page.dart';
+import 'package:crop_crue/screens/result_page.dart';
+import 'package:crop_crue/screens/library_page.dart';
+>>>>>>> Stashed changes
 class ScanPage extends StatefulWidget {
   const ScanPage({super.key});
 
@@ -38,14 +44,8 @@ class _ScanPageState extends State<ScanPage>
       duration: const Duration(seconds: 2),
     )..repeat(reverse: true);
 
-    _animation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: Curves.easeInOut,
-      ),
+    _animation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
   }
 
@@ -112,12 +112,51 @@ class _ScanPageState extends State<ScanPage>
         return;
     }
 
+<<<<<<< Updated upstream
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
         builder: (_) => page,
       ),
     );
+=======
+    if (index == 2) {
+      Navigator.push<void>(context, HistoryPage.route()).then((_) {
+        if (mounted) {
+          setState(() {
+            _selectedIndex = 0;
+          });
+        }
+      });
+      return;
+    }
+
+    if (index == 1) {
+      Navigator.push<void>(context, LibraryPage.route()).then((_) {
+        if (mounted) {
+          setState(() {
+            _selectedIndex = 0;
+          });
+        }
+      });
+      return;
+    }
+
+    final pages = {
+      3: const PlaceholderPage(title: 'Profile'),
+    };
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => pages[index]!),
+    ).then((_) {
+      if (mounted) {
+        setState(() {
+          _selectedIndex = 0;
+        });
+      }
+    });
+>>>>>>> Stashed changes
   }
 
   @override
@@ -137,9 +176,7 @@ class _ScanPageState extends State<ScanPage>
 
               return Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: 500,
-                  ),
+                  constraints: const BoxConstraints(maxWidth: 500),
                   child: SingleChildScrollView(
                     padding: EdgeInsets.symmetric(
                       horizontal: screenWidth < 360 ? 14 : 20,
@@ -399,10 +436,83 @@ class _ScanPageState extends State<ScanPage>
         ),
       ),
 
+<<<<<<< Updated upstream
       // REUSABLE BOTTOM NAVIGATION
       bottomNavigationBar: CropCureBottomNavBar(
         selectedIndex: _selectedIndex,
         onItemSelected: _openPage,
+=======
+      // Bottom Navigation
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: bottomNavLight,
+          border: Border(
+            top: BorderSide(color: Colors.black.withValues(alpha: 0.08)),
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: BottomNavigationBar(
+            currentIndex: _selectedIndex,
+            onTap: _openPage,
+            type: BottomNavigationBarType.fixed,
+            backgroundColor: Colors.transparent,
+            selectedItemColor: canvasDarkGreen,
+            unselectedItemColor: const Color(0xFF4A5D50),
+            selectedFontSize: 11,
+            unselectedFontSize: 10,
+            elevation: 0,
+            items: [
+              BottomNavigationBarItem(
+                icon: _buildNavIcon(
+                  icon: Icons.document_scanner_outlined,
+                  isSelected: _selectedIndex == 0,
+                ),
+                activeIcon: _buildNavIcon(
+                  icon: Icons.document_scanner,
+                  isSelected: true,
+                ),
+                label: 'Scan',
+              ),
+              BottomNavigationBarItem(
+                icon: _buildNavIcon(
+                  icon: Icons.book_outlined,
+                  isSelected: _selectedIndex == 1,
+                ),
+                label: 'Library',
+              ),
+              BottomNavigationBarItem(
+                icon: _buildNavIcon(
+                  icon: Icons.access_time_outlined,
+                  isSelected: _selectedIndex == 2,
+                ),
+                label: 'History',
+              ),
+              BottomNavigationBarItem(
+                icon: _buildNavIcon(
+                  icon: Icons.person_outline,
+                  isSelected: _selectedIndex == 3,
+                ),
+                label: 'Profile',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavIcon({required IconData icon, required bool isSelected}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      decoration: BoxDecoration(
+        color: isSelected ? bottomNavActivePill : Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Icon(
+        icon,
+        color: isSelected ? canvasDarkGreen : const Color(0xFF4A5D50),
+>>>>>>> Stashed changes
       ),
     );
   }
@@ -412,9 +522,7 @@ class _ScanPageState extends State<ScanPage>
 class DashedBorderPainter extends CustomPainter {
   final Color color;
 
-  DashedBorderPainter({
-    required this.color,
-  });
+  DashedBorderPainter({required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -424,12 +532,7 @@ class DashedBorderPainter extends CustomPainter {
       ..strokeWidth = 2;
 
     final rect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(
-        1,
-        1,
-        size.width - 2,
-        size.height - 2,
-      ),
+      Rect.fromLTWH(1, 1, size.width - 2, size.height - 2),
       const Radius.circular(14),
     );
 
@@ -444,10 +547,7 @@ class DashedBorderPainter extends CustomPainter {
           metric.length,
         );
 
-        canvas.drawPath(
-          metric.extractPath(distance, length),
-          paint,
-        );
+        canvas.drawPath(metric.extractPath(distance, length), paint);
 
         distance += 11;
       }
@@ -460,9 +560,17 @@ class DashedBorderPainter extends CustomPainter {
   }
 }
 
+<<<<<<< Updated upstream
 // TEMPORARY LIBRARY PAGE
 class ScanLibraryComingSoonPage extends StatelessWidget {
   const ScanLibraryComingSoonPage({super.key});
+=======
+// Temporary pages
+class PlaceholderPage extends StatelessWidget {
+  final String title;
+
+  const PlaceholderPage({super.key, required this.title});
+>>>>>>> Stashed changes
 
   @override
   Widget build(BuildContext context) {
